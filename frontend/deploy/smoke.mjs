@@ -11,7 +11,11 @@ fs.mkdirSync(q,{recursive:true});
 const {server,url}=await serve(folder,base);
 const cdn=kind==='cdn'?await serve(folder,'/',8190):null;
 const browser=await chromium.launch({executablePath:kind==='edge'?undefined:process.env.BOUNVERSE_CHROMIUM,channel:kind==='edge'?'msedge':undefined,headless:true,args:['--enable-unsafe-swiftshader','--enable-precise-memory-info']});
-const page=await browser.newPage({viewport:{width:1440,height:900}});
+// Hosted Linux uses software WebGL. Keep real inputs and assertions but allow
+// slow frames and avoid synchronous capture readbacks on the CPU-only runner.
+const hosted=process.env.GITHUB_ACTIONS==='true';
+const page=await browser.newPage({viewport:hosted?{width:800,height:600}:{width:1440,height:900}});
+if(hosted)page.setDefaultTimeout(180000);
 const r={base,kind,version:browser.version(),states:[],errors:[],bad:[],logs:[]};
 page.on('pageerror',e=>r.errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')r.logs.push(m.text().slice(0,220))});
@@ -24,7 +28,7 @@ const shot=async label=>{
   return {ms:Math.round(performance.now()),bytes:entries.reduce((n,v)=>n+v.transferSize,0),resources:entries.length,transition:s?.transition,position:s?.position,memory:s?.performance.memory,grounded:s?.grounded,demo:s?.isDemo,colliders:s?.colliders,quality:document.querySelector('#quality')?.value,status:document.querySelector('#loading')?.innerText};
  });
  r.states.push({label,...a});console.log(label,a.ms,a.bytes,a.transition?.stage,a.transition?.error,a.demo,r.bad.length,r.errors.slice(0,2));save();
- await page.screenshot({path:q+'/'+label+'.png'});
+ if(!hosted)await page.screenshot({path:q+'/'+label+'.png'});
 };
 const ready=()=>page.waitForFunction(()=>window.bounverse&&!window.bounverse.getState().transition.busy,null,{timeout:145000});
 try{
@@ -47,10 +51,21 @@ try{
   await page.click('#explore');await page.waitForTimeout(500);
   await shot('play');
   await page.evaluate(()=>{window.steps=[];let last=performance.now();function run(t){if(t>last)window.steps.push(t-last);last=t;window.frameId=requestAnimationFrame(run)}window.frameId=requestAnimationFrame(run)});
-  await page.keyboard.down('w');await page.waitForTimeout(2300);await page.keyboard.up('w');await shot('walk');
+  async function move(key){
+   const origin=await page.evaluate(()=>window.bounverse.getState().position);
+   await page.keyboard.down(key);
+   try{
+    if(hosted)await page.waitForFunction(p=>{
+     const v=window.bounverse.getState().position;
+     return Math.hypot(v.x-p.x,v.z-p.z)>1.2;
+    },origin,{timeout:180000});
+    else await page.waitForTimeout(2300);
+   }finally{await page.keyboard.up(key)}
+  }
+  await move('w');await shot('walk');
   const a=r.states.at(-2).position,b=r.states.at(-1).position;
   assert(Math.hypot(a.x-b.x,a.z-b.z)>1);
-  await page.keyboard.down('s');await page.waitForTimeout(2300);await page.keyboard.up('s');await shot('return');
+  await move('s');await shot('return');
   r.frames=await page.evaluate(()=>{cancelAnimationFrame(window.frameId);return window.steps});
   await page.keyboard.press('Escape');
   for(const [id,value] of [['visual-mode','evening'],['quality','low'],['visual-mode','architectural']]){
