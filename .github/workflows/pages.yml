@@ -64,7 +64,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ steps.stage.outputs.directory }}
-          include-hidden-files: true
+
   publish:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch && vars.PAGES_RELEASE_ENABLED == 'true' && inputs.release_sha256 != '' && inputs.release_sha256 == needs.verify.outputs.digest

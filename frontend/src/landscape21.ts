@@ -1,3 +1,4 @@
+import {siteFetch} from './site';
 import * as T from 'three';
 import {productionPath,disposeProductionObject,type ProductionStore,type ProductionAsset,type ProductionFile,type ProductionLod} from './production-assets';
 import {foliageLighting,isFoliageMaterial} from './environment-wind';
@@ -14,7 +15,7 @@ function safe(f:ProductionFile,ext:string){
 export async function readLandscape(index:LandscapeIndex,existing:ProductionAsset[]){
  const file=index.placements;
  if(!safe(file,'.json'))throw Error('Invalid landscape plan');
- const r=await fetch('/campus/'+file.url,{signal:AbortSignal.timeout(12000)});
+ const r=await siteFetch('/campus/'+file.url,{signal:AbortSignal.timeout(12000)});
  const bytes=await r.arrayBuffer();
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
  if(!r.ok||bytes.byteLength!==file.bytes||hash!==file.sha256)throw Error('Landscape integrity mismatch');

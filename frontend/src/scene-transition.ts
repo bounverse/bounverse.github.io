@@ -42,7 +42,7 @@ export class SceneTransition<T extends object>{
    if(this.applied||!boot)this.apply(next);
    this.applied=true;
    let stable=0;
-   const deadline=this.started+(recovering?45000:90000);
+   const deadline=this.started+(recovering?45000:import.meta.env?.MODE==='pages'?420000:90000);
    for(;;){
     if(!current())return false;
     if(performance.now()>deadline)throw Error('Scene preparation timed out');

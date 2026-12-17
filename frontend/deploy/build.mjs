@@ -31,7 +31,7 @@ const scan=(file,buf)=>{
 };
 const files=new Map();
 for(const [name,{sha256,rights}] of Object.entries(list)){
- assert(/^(campus|environment)\/[\w./-]+\.(glb|png|jpg|hdr|ogg|json|txt)$/.test(name)&&!name.includes('..')&&rights);
+ assert(/^(campus|environment)\/[\w./-]+\.(glb|png|jpg|hdr|ogg|json|txt|bin|gz|ktx2|wasm|js)$/.test(name)&&!name.includes('..')&&rights);
  assert(!/reconstruct|pilot|debug|footage|review|experiment|\.env/i.test(name));
  const file='pages-input/'+name;
  assert(fs.realpathSync(file).startsWith(fs.realpathSync('pages-input')+path.sep));
@@ -40,7 +40,10 @@ for(const [name,{sha256,rights}] of Object.entries(list)){
  scan(name,bytes);
  if(name.endsWith('.glb')){
   const info=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
-  assert(!info.buffers.some(b=>b.uri)&&!info.images?.some(i=>i.uri));
+  assert(!info.buffers.some(b=>b.uri));
+  for(const i of info.images??[])if(i.uri){
+   assert(/^[\w./-]+$/.test(i.uri)&&!i.uri.includes('..')&&list[path.posix.join(path.posix.dirname(name),i.uri)],i.uri);
+  }
   if(name.includes('/architecture/'))assert(!info.images&&!info.textures);
  }
  files.set(name,bytes);
@@ -83,7 +86,7 @@ for(const f of fs.readdirSync(target,{recursive:true,withFileTypes:true})){
  const abs=path.join(f.parentPath,f.name),name=path.relative(target,abs).replaceAll('\\','/');
  assert(['index.html','licenses.txt','.nojekyll',release+'/inventory.json'].includes(name)||/^assets\/[\w.-]+\.(css|js|wasm)$/.test(name)||name.startsWith(release+'/')&&files.has(name.slice(release.length+1)),name);
  const bytes=fs.readFileSync(abs);scan(name,bytes);
- assert(bytes.length<=25*1024**2);
+ assert(bytes.length<=100*1024**2);
  output[name]={size:bytes.length,sha256:sha(bytes)};
 }
 const total=Object.values(output).reduce((s,f)=>s+f.size,0);

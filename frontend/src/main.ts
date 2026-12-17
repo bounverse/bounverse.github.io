@@ -102,9 +102,8 @@ async function start() {
     lighting.setQuality(currentQuality);
     const quality=$<HTMLSelectElement>('quality');
     quality.value=currentQuality;
-    $('compression').closest('label')!.hidden=true;
     $('preview-variant').closest('label')!.hidden=true;
-    $('visual-mode').innerHTML='<option value="architectural">Daylight</option><option value="evening">Evening</option>';
+    $('visual-mode').innerHTML='<option value="production" selected>Production · daylight</option><option value="production-night">Production · evening</option><option value="production-baked">Production · baked indirect</option><option value="production-reference">Production · reference</option><option value="architectural">Architectural fallback</option>';
     const root=new URL('.',siteAsset('/campus/campus.json'));
     $('welcome').insertAdjacentHTML('beforeend',`<aside class="public-links">
      <div>Recommended graphics · <b>${quality.selectedOptions[0].text}</b> · Change in settings</div>
@@ -253,7 +252,7 @@ async function start() {
     $('welcome').querySelector('.eyebrow')!.textContent=isDemo?'OFFLINE DEMONSTRATION':'İSTANBUL  /  SOUTH CAMPUS';
     if(!isDemo){
       $('welcome').querySelector('h1')!.innerHTML='Explore Boğaziçi';
-      $('intro').textContent='Walk the paths of Güney Kampüs in this architectural preview.';
+      $('intro').textContent='Walk the paths of Güney Kampüs.';
       $('credits').hidden=$('osm-credit').hidden=false;
     }else{
       $('intro').innerHTML='Campus data was unavailable. Explore a synthetic demo or <a href="">retry loading the campus</a>.';
@@ -342,12 +341,7 @@ async function start() {
   }
   function paramsForHorizon(){return !new URLSearchParams(location.search).has('legacyHorizon');}
   function applyVisual(mode:string){
-    if(publicSite){
-      lighting.evening.set(mode==='evening');
-      lighting.setProduction('off');
-      $<HTMLSelectElement>('visual-mode').value=mode;
-      return;
-    }
+
     lighting.evening.set(mode==='production-night'&&!isDemo);if(mode.startsWith('production')){if(isDemo){$<HTMLSelectElement>('visual-mode').value=mode;return;}world.setNextGen(false);world.native?.setViewMode('architectural');world.setProduction(true);world.production?.setCalibrated(mode!=='production-reference');world.production?.lightmaps.setEnabled(mode==='production-baked');if(mode==='production-baked')void world.production?.refreshLightmaps().catch(console.warn);lighting.setNextGen(false);lighting.setProduction(mode==='production-reference'?'reference':'daylight');camera.far=paramsForHorizon()?18000:8000;camera.updateProjectionMatrix();$<HTMLSelectElement>('visual-mode').value=mode;$('comparison-candidate').hidden=true;$('preview-visit').hidden=true;return;}world.setProduction(false);lighting.setProduction('off');if(mode==='nextgen'){world.native?.setViewMode('architectural');world.setNextGen(true);lighting.setNextGen(true);camera.far=8000;camera.updateProjectionMatrix();$<HTMLSelectElement>('visual-mode').value='nextgen';$('comparison-candidate').hidden=true;$('preview-visit').hidden=true;return;}if(mode==='comparison'){const id=$<HTMLSelectElement>('comparison-candidate').value;const e=world.native?.entries.find(e=>e.candidate.id===id);if(e)world.native?.selectCandidate(e.zone.id,id);applyPhoto('comparison');$<HTMLSelectElement>('visual-mode').value='comparison';$('comparison-candidate').hidden=false;$('preview-visit').hidden=false;}else setPreview(mode==='preview');}
   $<HTMLSelectElement>('visual-mode').onchange=e=>setVisualMode((e.target as HTMLSelectElement).value);
   $<HTMLSelectElement>('comparison-candidate').onchange=()=>setVisualMode('comparison');
@@ -699,7 +693,7 @@ async function start() {
   type Config={mode:string;quality:Quality;compressed:boolean;photo:string};
   const modeSelect=$<HTMLSelectElement>('visual-mode');
   const params=new URLSearchParams(location.search);
-  const mode=publicSite?(params.get('production')==='night'?'evening':'architectural'):isDemo?'architectural':params.has('nextgen')?'nextgen':params.get('production')==='baked'?'production-baked':params.get('production')==='night'?'production-night':modeSelect.value;
+  const mode=isDemo?'architectural':!publicSite&&params.has('nextgen')?'nextgen':params.get('production')==='baked'?'production-baked':params.get('production')==='night'?'production-night':modeSelect.value;
   let compressed=true;
   const fallback:Config={mode:'architectural',quality:currentQuality,compressed:true,photo:''};
   const apply=(config:Config)=>{
@@ -724,7 +718,7 @@ async function start() {
   };
   const probe=(config:Config):Progress=>{
     if(!world.ready||transition.startup&&!grounded&&!comparisonHeld)return {ready:false,stage:'Checking walking surfaces',detail:physics.colliders.len()+' colliders initialized'};
-    if(publicSite){
+    if(publicSite&&!config.mode.startsWith('production')){
       const local=world.localProgress(current);
       const waiting=local.pending+world.environment.pending;
       const ready=!waiting&&(world.vegetation.ready||!!world.vegetation.error)&&(lighting.ready||!!lighting.error);

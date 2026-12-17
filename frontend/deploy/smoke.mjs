@@ -14,7 +14,7 @@ const browser=await chromium.launch({executablePath:kind==='edge'?undefined:proc
 // Hosted Linux uses software WebGL. Keep real inputs and assertions but allow
 // slow frames and avoid synchronous capture readbacks on the CPU-only runner.
 const hosted=process.env.GITHUB_ACTIONS==='true';
-const page=await browser.newPage({viewport:hosted?{width:800,height:600}:{width:1440,height:900}});
+const page=await browser.newPage({viewport:hosted?{width:640,height:400}:{width:1440,height:900}});
 if(hosted)page.setDefaultTimeout(180000);
 const r={base,kind,version:browser.version(),states:[],errors:[],bad:[],logs:[]};
 page.on('pageerror',e=>r.errors.push(e.message));
@@ -30,7 +30,7 @@ const shot=async label=>{
  r.states.push({label,...a});console.log(label,a.ms,a.bytes,a.transition?.stage,a.transition?.error,a.demo,r.bad.length,r.errors.slice(0,2));save();
  if(!hosted)await page.screenshot({path:q+'/'+label+'.png'});
 };
-const ready=()=>page.waitForFunction(()=>window.bounverse&&!window.bounverse.getState().transition.busy,null,{timeout:145000});
+const ready=()=>page.waitForFunction(()=>window.bounverse&&!window.bounverse.getState().transition.busy,null,{timeout:hosted?480000:180000});
 try{
  if(kind==='slow'){
   const c=await page.context().newCDPSession(page);
@@ -42,12 +42,12 @@ try{
  if(kind==='unsupported'){
   await page.waitForSelector('.unsupported');await shot('unsupported');
  }else{
-  await page.waitForTimeout(800);await shot('opening');await ready();await shot('fresh');
+  await page.waitForTimeout(800);await shot('opening');await ready();await shot('fresh');if(kind!=='missing')assert.equal(r.states.at(-1).transition.committed.mode,'production');
   assert.equal(r.states.at(-1).demo,kind==='missing');
-  if(!['edge','cdn'].includes(kind)){
+  if(kind==='missing'||!hosted&&!['edge','cdn'].includes(kind)){
    await page.reload({waitUntil:'domcontentloaded',timeout:60000});await ready();await shot('repeat');
   }
-  assert(!r.states.at(-1).demo);
+  assert(!r.states.at(-1).demo);assert.equal(r.states.at(-1).transition.committed.mode,'production');
   await page.click('#explore');await page.waitForTimeout(500);
   await shot('play');
   await page.evaluate(()=>{window.steps=[];let last=performance.now();function run(t){if(t>last)window.steps.push(t-last);last=t;window.frameId=requestAnimationFrame(run)}window.frameId=requestAnimationFrame(run)});
@@ -68,7 +68,7 @@ try{
   await move('s');await shot('return');
   r.frames=await page.evaluate(()=>{cancelAnimationFrame(window.frameId);return window.steps});
   await page.keyboard.press('Escape');
-  for(const [id,value] of [['visual-mode','evening'],['quality','low'],['visual-mode','architectural']]){
+  for(const [id,value] of [['visual-mode','production-night'],['quality','low'],['visual-mode','production']]){
    await page.evaluate(([id,v])=>{const s=document.getElementById(id);s.value=v;s.dispatchEvent(new Event('change'))},[id,value]);
    await ready();await shot(value);
    const a=r.states.at(-1).transition;

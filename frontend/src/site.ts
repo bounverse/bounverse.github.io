@@ -8,6 +8,10 @@ export function resolveAsset(path:string,base:string){
 }
 export function siteAsset(path:string){
  if(!publicSite)return path;
+ if(/^https?:/.test(path)){
+  const u=new URL(path);
+  if(u.origin===location.origin&&/^\/(campus|environment)\//.test(u.pathname))path=u.pathname+u.search;
+ }
  const base=new URL(import.meta.env.VITE_ASSET_BASE || import.meta.env.BASE_URL,location.origin);
  return resolveAsset(path,new URL('content/'+import.meta.env.VITE_CONTENT_VERSION+'/',base).href);
 }

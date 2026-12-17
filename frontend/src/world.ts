@@ -86,8 +86,8 @@ export class CampusWorld implements WorldRenderer {
     if(!data.terrain.modelUrl)this.infrastructure.activate(undefined,undefined,(x,z)=>this.height(x,z));
     this.vegetation=new EnvironmentVegetation(data);
     this.group.add(this.vegetation.group);
-    if (renderer&&!publicSite){this.native=new PhotographicWorld(data,scene,renderer,warn);this.alignedMeshes=new AlignedMeshWorld(scene,renderer,data.origin);if(!new URLSearchParams(location.search).has('legacyPhoto'))this.hedgeDetail=new HedgeDetail();}
-    if(renderer&&!publicSite){this.nextgen=new NextGenWorld(data,scene,renderer,(x,z)=>this.sampleWalkableHeight(x,z));this.nextgen.register(this.group);this.production=new ProductionWorld(data,scene,renderer,(x,z)=>this.infrastructure.supportHeight(x,z),()=>this.vegetation.invalidateVisuals());this.production.register(this.group);}
+    if (renderer&&!publicSite){this.native=new PhotographicWorld(data,scene,renderer,warn);this.alignedMeshes=new AlignedMeshWorld(scene,renderer,data.origin);}if(renderer&&!new URLSearchParams(location.search).has('legacyPhoto')){this.hedgeDetail=new HedgeDetail();}
+    if(renderer&&!publicSite){this.nextgen=new NextGenWorld(data,scene,renderer,(x,z)=>this.sampleWalkableHeight(x,z));this.nextgen.register(this.group);}if(renderer&&!this.synthetic){this.production=new ProductionWorld(data,scene,renderer,(x,z)=>this.infrastructure.supportHeight(x,z),()=>this.vegetation.invalidateVisuals());this.production.register(this.group);}
     this.native?.registerGround(this.group);
     this.native?.registerVisuals(this.group);
   }

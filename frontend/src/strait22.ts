@@ -1,3 +1,4 @@
+import {siteFetch} from './site';
 import * as T from 'three';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -33,9 +34,9 @@ export function releaseStrait(group:T.Group,water:T.Material){
 
 export async function loadStrait(water:T.Material,renderer:T.WebGLRenderer,signal:AbortSignal,seaY:number,publication:string){
  const root='/environment/strait22/';
- const index:Index=await (await fetch(root+'index.json',{signal,cache:'no-cache'})).json();
+ const index:Index=await (await siteFetch(root+'index.json',{signal,cache:'no-cache'})).json();
  if(index.publication!==publication||index.schema!==1||!Number.isFinite(index.seaY)||Math.abs(index.seaY-seaY)>.01||!/^[a-f0-9]{64}$/.test(index.sha256))throw Error('Distant reference mismatch');
- const bytes=await (await fetch(root+index.sha256+'.bin',{signal,priority:'low'})).arrayBuffer();
+ const bytes=await (await siteFetch(root+index.sha256+'.bin',{signal,priority:'low'})).arrayBuffer();
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
  if(hash!==index.sha256||bytes.byteLength!==index.bytes)throw Error('Distant geometry integrity mismatch');
  const group=new T.Group();group.name='Bosphorus-22A';

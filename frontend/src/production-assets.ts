@@ -1,3 +1,4 @@
+import {siteFetch} from './site';
 import {ProductionCompression} from './production-compression';
 import type {WindProfile} from './environment-wind';
 import * as T from 'three';
@@ -38,7 +39,7 @@ export class ProductionStore {
   const active=this.transfers.get(file.sha256);
   if(active){this.joined++;return active;}
   const url=runtimeUrl(file)+'?sha256='+file.sha256;
-  const pending=fetch(url,{priority,signal:AbortSignal.timeout(60000)}).then(r=>{
+  const pending=siteFetch(url,{priority,signal:AbortSignal.timeout(60000)}).then(r=>{
    if(!r.ok)throw Error('Production HTTP '+r.status);
    return r.arrayBuffer();
   }).finally(()=>this.transfers.delete(file.sha256));
