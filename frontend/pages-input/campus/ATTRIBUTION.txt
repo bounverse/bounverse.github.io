@@ -1,0 +1,61 @@
+BOUNverse · South Campus
+Independent student project. BOUNverse is not an official Boğaziçi University application.
+https://github.com/erdemyilmz/BOUNverse
+
+© OpenStreetMap contributors · https://www.openstreetmap.org/copyright
+Campus data including the adapted database and map geometry is available under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+The start screen links to the machine-readable adapted database and asset inventory.
+Terrain and elevations adapted by resampling and smoothing GEDTM30.
+Ho, Y.-F. & Hengl, T. (2025). Global ensemble digital terrain model 30m.
+Distributed by OpenTopography. https://doi.org/10.5069/G9BV7DT1
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Heights, openings, vegetation and paths include estimates. This is not a navigation aid.
+
+Procedural models and rendering by BOUNverse. The public architecture uses solid
+materials in place of the photographic facades. No footage or splats are included.
+Poly Haven · https://polyhaven.com/license · CC0
+Kloofendal 48d Partly Cloudy PureSky, Aerial Grass Rock, Cobblestone Floor 01,
+Stone Tiles 02, Asphalt 02, Concrete Floor 01 and Bark Brown 02.
+ambientCG · Grass004 · https://ambientcg.com/view?id=Grass004 · CC0
+EZ-Tree · Daniel Greenheck · MIT · models, foliage and derived atlases.
+https://github.com/dgreenheck/ez-tree
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+# Audio and material sources
+
+All audio samples distributed under `frontend/public/environment/audio` use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They are environmental approximations. None purports to be recorded on this campus. No music, speech track, external audio service or microphone is used.
+
+| Output | Author and source | Use |
+|---|---|---|
+| wind.ogg | klangfabrik, [windinleaves.wav](https://freesound.org/people/klangfabrik/sounds/159606/) | Filtered normalized excerpt from the high-quality preview. Crossfaded random windows follow wind strength and gusts. |
+| birds.ogg | Thimras, [Park ambiences](https://opengameart.org/content/park-ambiences) | Selected high frequencies of the birds field recording from Adelaide. Short, infrequent excerpts. The first test used the same pack's wind file. Distant speech was audible, so the final wind bed comes from klangfabrik. |
+| city.ogg | Félix Blume, [Botanical Park, Cayenne](https://freesound.org/people/felix.blume/sounds/868991/) | Low-passed traffic ambience from a park surrounded by roads. |
+| grass.ogg | GiocoSound, [Footstep Grass 3](https://freesound.org/people/GiocoSound/sounds/421129/) | Grass contact on top of the softer left/right footfalls. |
+| Fantozzi-Stone and Fantozzi-Sand | Fantozzi via qubodup, [Fantozzi’s Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | Twelve original Ogg clips. Stone, concrete and steps share hard-surface recordings with different playback rates. The sand clips provide soft movement variation on grass. |
+| cafe1–3.ogg | Vehicle / Jan Schupke, [Fantasy Accessory SFX Library](https://opengameart.org/content/fantasy-accessory-sfx-library) | Three wood-bowl and metal-spoon samples, filtered by distance and panned around the evidenced table row. |
+
+The renderer's lawn directory contains derivatives of the Step 19A working package under `experiments/nextgen/work/v19/lawn`. The original lawn.json is retained as the CC0 layer ledger. Base, dry, lush and thin use ambientCG Grass005, Grass003, Grass001 and Ground037. Soil uses Poly Haven park_dirt. See source URLs and license fields in that ledger. The two control PNGs are packed as raw 512 × 512 RGBA slices in controls.gz. All other source textures, buildings and geography retain their own licenses. The registered video frames are linked locally for QA only.
+
+See `qa_review/iteration_19b/final-provenance.json` for SHA-256 hashes, `pack.py` for the conversion parameters and `calibration.json` for the leaf source hashes and linear means. The calibration table stores numerical factors only. No tree geometry, alpha atlas or source file was replaced.
