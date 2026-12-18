@@ -20,6 +20,13 @@ ambientCG · Grass004 · https://ambientcg.com/view?id=Grass004 · CC0
 EZ-Tree · Daniel Greenheck · MIT · models, foliage and derived atlases.
 https://github.com/dgreenheck/ez-tree
 
+Architectural masonry and trim · Albert Long Hall Cultural Center by Jwslubbock
+https://commons.wikimedia.org/wiki/File:Albert_Long_Hall_Cultural_Center.jpg
+BOUNverse adapted the stone and trim patches by cropping, rectifying, removing
+lighting, tiling, adjusting colour and generating PBR maps. These adaptations
+in architectural and Production materials retain the original CC BY-SA 3.0 license.
+https://creativecommons.org/licenses/by-sa/3.0/
+
 MIT License
 
 Copyright (c) 2024 Daniel Greenheck

@@ -44,7 +44,10 @@ for(const [name,{sha256,rights}] of Object.entries(list)){
   for(const i of info.images??[])if(i.uri){
    assert(/^[\w./-]+$/.test(i.uri)&&!i.uri.includes('..')&&list[path.posix.join(path.posix.dirname(name),i.uri)],i.uri);
   }
-  if(name.includes('/architecture/'))assert(!info.images&&!info.textures);
+  if(name.includes('/architecture/')){
+   assert(/^campus\/models\/architecture\/BSC-(018|021|023|050|057)(_collider)?\.glb$/.test(name));
+   assert(rights.includes('CC BY-SA 3.0')&&!info.images?.some(i=>i.uri));
+  }
  }
  files.set(name,bytes);
 }
