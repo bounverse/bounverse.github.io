@@ -15,7 +15,12 @@ const browser=await chromium.launch({executablePath:kind==='edge'?undefined:proc
 // slow frames and avoid synchronous capture readbacks on the CPU-only runner.
 const hosted=process.env.GITHUB_ACTIONS==='true';
 const page=await browser.newPage({viewport:hosted?{width:640,height:400}:{width:1440,height:900}});
-if(hosted)page.setDefaultTimeout(180000);
+if(hosted){
+ page.setDefaultTimeout(300000);
+ // Exercise the genuine low-core path on software WebGL.
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('Emulation.setHardwareConcurrencyOverride',{hardwareConcurrency:2});
+}
 const r={base,kind,version:browser.version(),states:[],errors:[],bad:[],logs:[]};
 page.on('pageerror',e=>r.errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')r.logs.push(m.text().slice(0,220))});
@@ -58,7 +63,7 @@ try{
     if(hosted)await page.waitForFunction(p=>{
      const v=window.bounverse.getState().position;
      return Math.hypot(v.x-p.x,v.z-p.z)>1.2;
-    },origin,{timeout:180000});
+    },origin,{timeout:300000});
     else await page.waitForTimeout(2300);
    }finally{await page.keyboard.up(key)}
   }

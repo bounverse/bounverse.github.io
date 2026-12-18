@@ -662,6 +662,12 @@ async function start() {
     campusAudio.update(world,camera.position.x,camera.position.z,yaw,grounded&&!fly&&!comparisonHeld,dt);
     wireframe.update(world.group);
     collisionDebug.update(current,dt);
+    // A covered Production scene still streams and prepares textures every frame.
+    // Draw once in the warm callback, then resume as the cover fades.
+    if(publicSite&&world.production?.enabled&&transition.busy&&!$('loading').classList.contains('clear')){
+      camera.updateMatrixWorld();
+      return;
+    }
     if(world.native?.renderPreview(renderer,camera)){post.active=false;const stats=world.native.snapshot().preview.compositor!;post.sceneCalls=stats.calls;post.sceneTriangles=stats.triangles;}else post.render(!!world.production?.enabled||!!world.native&&(world.native.visuallyActive||world.native.mode==='mesh'),[world.vegetation.group,...(world.nextgen?[world.nextgen.vegetation.group]:[]),collisionDebug.group]);
     elapsed += realDt;
     frames++;
@@ -747,7 +753,7 @@ async function start() {
   };
   const transition:SceneTransition<Config>=new SceneTransition(fallback,$('loading'),apply,probe,
    async()=>{
-    // The live renderer already covers visible shaders on each preparation frame.
+    if(publicSite&&world.production?.enabled)post.render(true,[world.vegetation.group,collisionDebug.group]);
     // Precompile remaining variants without polling disposed material handles.
     renderer.compile(scene,camera);
     await waitForScene(renderer.getContext() as WebGL2RenderingContext);
