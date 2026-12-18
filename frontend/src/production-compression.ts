@@ -1,4 +1,4 @@
-import {siteFetch} from './site';
+import {publicSite,siteFetch} from './site';
 import sharedTrees from './shared-trees.json';
 import * as T from 'three';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
@@ -26,7 +26,7 @@ export class ProductionCompression {
      const done=(t:T.Texture)=>{if(!this.active){t.dispose();reject(Error('Compression owner disposed'));return;}this.owned.add(t);resolve(t);};
      const digest=/^\/environment\/production\/trees19\/([a-f0-9]{64})\.ktx2$/.exec(new URL(key).pathname)?.[1];
      if(!digest){original(url,done,onProgress,reject);return;}
-     void siteFetch(new URL(key).pathname,{signal:AbortSignal.timeout(30000)}).then(async response=>{
+     void siteFetch(new URL(key).pathname,{signal:AbortSignal.timeout(publicSite?180000:30000)}).then(async response=>{
       if(!response.ok)throw Error('Tree texture HTTP '+response.status);
       const data=await response.arrayBuffer();
       const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
